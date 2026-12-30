@@ -47,24 +47,24 @@ jobs:
             --ks release.jks \
             --ks-pass pass:android \
             --key-pass pass:android \
-            --out AppNetBlocker-v1.0.0-release.apk \
+            --out AppNetBlocker-v0.1.0-release.apk \
             app-release-aligned.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: AppNetBlocker-release-apk
-          path: AppNetBlocker-v1.0.0-release.apk
+          path: AppNetBlocker-v0.1.0-release.apk
 
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="v1.0.0"
+          TAG="v0.1.0"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" AppNetBlocker-v1.0.0-release.apk --clobber
+            gh release upload "$TAG" AppNetBlocker-v0.1.0-release.apk --clobber
           else
-            gh release create "$TAG" AppNetBlocker-v1.0.0-release.apk \
+            gh release create "$TAG" AppNetBlocker-v0.1.0-release.apk \
               --title "AppNet Blocker $TAG" \
               --notes "Per-app internet blocker APK (no root, VpnService)."
           fi
