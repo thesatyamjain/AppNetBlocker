@@ -4,9 +4,11 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.net.VpnService
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.view.View
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
@@ -18,6 +20,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.appnet.blocker.databinding.ActivityMainBinding
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.util.concurrent.Executors
 
 class MainActivity : AppCompatActivity() {
@@ -78,7 +81,17 @@ class MainActivity : AppCompatActivity() {
             syncBlockedState()
         }
 
+        binding.toolbar.setOnMenuItemClickListener { item ->
+            if (item.itemId == R.id.action_check_update) {
+                checkForUpdates(manual = true)
+                true
+            } else {
+                false
+            }
+        }
+
         loadInstalledApps()
+        checkForUpdates(manual = false)
     }
 
     override fun onResume() {
@@ -197,5 +210,59 @@ class MainActivity : AppCompatActivity() {
             } else {
                 View.GONE
             }
+    }
+
+    private fun checkForUpdates(manual: Boolean) {
+        val currentVersion = packageManager.getPackageInfo(packageName, 0).versionName ?: "0.0.0"
+        executor.execute {
+            val update = try {
+                OtaUpdater.checkForUpdate(currentVersion)
+            } catch (_: Exception) {
+                if (manual) {
+                    runOnUiThread {
+                        Toast.makeText(this, R.string.update_failed, Toast.LENGTH_SHORT).show()
+                    }
+                }
+                return@execute
+            }
+            runOnUiThread {
+                if (update != null) {
+                    showUpdateDialog(update)
+                } else if (manual) {
+                    Toast.makeText(this, R.string.already_latest, Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
+    private fun showUpdateDialog(update: UpdateInfo) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(getString(R.string.update_available_title, update.version))
+            .setMessage(update.notes.ifBlank { getString(R.string.app_name) })
+            .setPositiveButton(R.string.update_now) { _, _ -> downloadAndInstall(update) }
+            .setNegativeButton(R.string.later, null)
+            .show()
+    }
+
+    private fun downloadAndInstall(update: UpdateInfo) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !packageManager.canRequestPackageInstalls()) {
+            Toast.makeText(this, R.string.allow_install_unknown, Toast.LENGTH_LONG).show()
+            startActivity(
+                Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))
+            )
+            return
+        }
+        Toast.makeText(this, R.string.downloading_update, Toast.LENGTH_SHORT).show()
+        executor.execute {
+            try {
+                val apkFile = OtaUpdater.downloadApk(this, update.downloadUrl)
+                val installIntent = OtaUpdater.buildInstallIntent(this, apkFile)
+                runOnUiThread { startActivity(installIntent) }
+            } catch (_: Exception) {
+                runOnUiThread {
+                    Toast.makeText(this, R.string.update_failed, Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
     }
 }

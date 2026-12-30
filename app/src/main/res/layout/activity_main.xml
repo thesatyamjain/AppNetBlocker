@@ -10,6 +10,7 @@
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        app:menu="@menu/main_menu"
         app:title="@string/app_name" />
 
     <com.google.android.material.card.MaterialCardView

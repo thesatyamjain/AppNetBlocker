@@ -32,23 +32,25 @@ jobs:
         run: gradle testDebugUnitTest assembleRelease
 
       - name: Sign release APK
+        env:
+          SIGNING_KEY_BASE64: ${{ secrets.SIGNING_KEY_BASE64 }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           VERSION=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts)
           echo "APP_VERSION=$VERSION" >> "$GITHUB_ENV"
           BUILD_TOOLS_DIR=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
-          keytool -genkeypair -v \
-            -keystore release.jks \
-            -keyalg RSA -keysize 2048 -validity 10000 \
-            -alias appnetblocker \
-            -storepass android -keypass android \
-            -dname "CN=AppNetBlocker, O=AppNet, C=IN"
+          echo "$SIGNING_KEY_BASE64" | base64 -d > release.p12
           "$BUILD_TOOLS_DIR/zipalign" -p -f 4 \
             app/build/outputs/apk/release/app-release-unsigned.apk \
             app-release-aligned.apk
           "$BUILD_TOOLS_DIR/apksigner" sign \
-            --ks release.jks \
-            --ks-pass pass:android \
-            --key-pass pass:android \
+            --ks release.p12 \
+            --ks-type PKCS12 \
+            --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:STORE_PASSWORD \
+            --key-pass env:KEY_PASSWORD \
             --out "AppNetBlocker-v${VERSION}-release.apk" \
             app-release-aligned.apk
 

@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.2.0] - 2026-12-30
+
+### Added
+- In-app OTA updater (`OtaUpdater`) checking GitHub Releases (`releases/latest`), downloading the APK, and launching the Android package installer via `FileProvider`.
+- Toolbar `Update` action and automatic update check on launch.
+
+### Fixed
+- Persistent release signing via GitHub Secrets (`SIGNING_KEY_BASE64`) so future OTA updates install cleanly without package signature conflicts.
+
 ## [0.1.1] - 2026-12-30
 
 ### Added
