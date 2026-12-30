@@ -48,7 +48,6 @@ jobs:
           "$BUILD_TOOLS_DIR/apksigner" sign \
             --ks release.p12 \
             --ks-type PKCS12 \
-            --ks-key-alias "$KEY_ALIAS" \
             --ks-pass env:STORE_PASSWORD \
             --key-pass env:KEY_PASSWORD \
             --out "AppNetBlocker-v${VERSION}-release.apk" \
