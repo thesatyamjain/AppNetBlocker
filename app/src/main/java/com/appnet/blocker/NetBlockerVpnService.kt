@@ -19,13 +19,21 @@ class NetBlockerVpnService : VpnService() {
     private var drainThread: Thread? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent?.action == ACTION_STOP) {
-            BlockedAppsStore(this).clearAll()
-            stopVpn()
-            return START_NOT_STICKY
+        val store = BlockedAppsStore(this)
+        when (intent?.action) {
+            ACTION_STOP -> {
+                store.clearAll()
+                stopVpn()
+                return START_NOT_STICKY
+            }
+            ACTION_PAUSE -> {
+                store.setPaused(true)
+                stopVpn()
+                return START_NOT_STICKY
+            }
         }
 
-        val blocked = BlockedAppsStore(this).getBlockedPackages()
+        val blocked = store.effectiveBlockedPackages()
         if (blocked.isEmpty()) {
             stopVpn()
             return START_NOT_STICKY
@@ -158,6 +166,7 @@ class NetBlockerVpnService : VpnService() {
 
     companion object {
         const val ACTION_RELOAD = "com.appnet.blocker.ACTION_RELOAD"
+        const val ACTION_PAUSE = "com.appnet.blocker.ACTION_PAUSE"
         const val ACTION_STOP = "com.appnet.blocker.ACTION_STOP"
         private const val CHANNEL_ID = "appnet_blocker_vpn"
         private const val NOTIFICATION_ID = 1001

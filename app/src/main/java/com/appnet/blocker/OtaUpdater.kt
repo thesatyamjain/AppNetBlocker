@@ -79,7 +79,11 @@ object OtaUpdater {
         return parts.map { it.toIntOrNull() ?: return null }
     }
 
-    fun downloadApk(context: Context, downloadUrl: String): File {
+    fun downloadApk(
+        context: Context,
+        downloadUrl: String,
+        onProgress: (Int) -> Unit = {},
+    ): File {
         val dir = File(context.cacheDir, "updates").apply { mkdirs() }
         val target = File(dir, "AppNetBlocker-update.apk")
         val conn = (URL(downloadUrl).openConnection() as HttpURLConnection).apply {
@@ -92,9 +96,25 @@ object OtaUpdater {
             if (conn.responseCode !in 200..299) {
                 throw IllegalStateException("HTTP ${conn.responseCode}")
             }
+            val total = conn.contentLengthLong
+            val buffer = ByteArray(8192)
+            var downloaded = 0L
+            var lastPercent = -1
             conn.inputStream.use { input ->
                 target.outputStream().use { output ->
-                    input.copyTo(output)
+                    while (true) {
+                        val read = input.read(buffer)
+                        if (read <= 0) break
+                        output.write(buffer, 0, read)
+                        downloaded += read
+                        if (total > 0) {
+                            val percent = ((downloaded * 100) / total).toInt().coerceIn(0, 100)
+                            if (percent != lastPercent) {
+                                lastPercent = percent
+                                onProgress(percent)
+                            }
+                        }
+                    }
                 }
             }
         } finally {

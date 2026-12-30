@@ -24,4 +24,11 @@ class BlockedAppsStoreTest {
         val result = BlockedAppsStore.togglePackage(initial, "   ", true)
         assertEquals(initial, result)
     }
+
+    @Test
+    fun effectivePackages_returnsEmptyWhenPaused() {
+        val blocked = setOf("com.example.chat", "com.example.video")
+        assertEquals(emptySet<String>(), BlockedAppsStore.effectivePackages(blocked, paused = true))
+        assertEquals(blocked, BlockedAppsStore.effectivePackages(blocked, paused = false))
+    }
 }

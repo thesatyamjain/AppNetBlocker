@@ -22,6 +22,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.appnet.blocker.databinding.ActivityMainBinding
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.progressindicator.LinearProgressIndicator
 import java.util.concurrent.Executors
 
 class MainActivity : AppCompatActivity() {
@@ -67,6 +68,9 @@ class MainActivity : AppCompatActivity() {
         }
 
         store = BlockedAppsStore(this)
+        val versionName = packageManager.getPackageInfo(packageName, 0).versionName ?: "0.0.0"
+        binding.toolbar.subtitle = getString(R.string.toolbar_subtitle, versionName)
+
         adapter = AppListAdapter { app, shouldBlock ->
             onAppToggled(app.packageName, shouldBlock)
         }
@@ -77,6 +81,7 @@ class MainActivity : AppCompatActivity() {
         binding.searchInput.doAfterTextChanged { applyFilter() }
         binding.blockedOnlyChip.setOnCheckedChangeListener { _, _ -> applyFilter() }
         binding.showSystemChip.setOnCheckedChangeListener { _, _ -> applyFilter() }
+        binding.pauseResumeButton.setOnClickListener { togglePause() }
         binding.unblockAllButton.setOnClickListener {
             store.clearAll()
             startService(Intent(this, NetBlockerVpnService::class.java).setAction(NetBlockerVpnService.ACTION_STOP))
@@ -144,6 +149,7 @@ class MainActivity : AppCompatActivity() {
         syncBlockedState()
 
         if (shouldBlock) {
+            store.setPaused(false)
             requestNotificationPermissionIfNeeded()
             val prepareIntent = VpnService.prepare(this)
             if (prepareIntent != null) {
@@ -153,11 +159,28 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        if (updated.isEmpty()) {
+        if (updated.isEmpty() || store.isPaused()) {
             startService(Intent(this, NetBlockerVpnService::class.java).setAction(NetBlockerVpnService.ACTION_STOP))
         } else {
             reloadVpnService()
         }
+    }
+
+    private fun togglePause() {
+        val nextPaused = !store.isPaused()
+        store.setPaused(nextPaused)
+        if (!nextPaused) {
+            val prepareIntent = VpnService.prepare(this)
+            if (prepareIntent != null) {
+                vpnPermissionLauncher.launch(prepareIntent)
+                syncBlockedState()
+                return
+            }
+            reloadVpnService()
+        } else {
+            startService(Intent(this, NetBlockerVpnService::class.java).setAction(NetBlockerVpnService.ACTION_PAUSE))
+        }
+        syncBlockedState()
     }
 
     private fun reloadVpnService() {
@@ -183,6 +206,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateStatusHeader(blockedCount: Int) {
+        val paused = store.isPaused()
         if (blockedCount == 0) {
             binding.statusText.setText(R.string.status_inactive)
             binding.statusSubtext.setText(R.string.status_inactive_sub)
@@ -193,7 +217,25 @@ class MainActivity : AppCompatActivity() {
             binding.statusCard.setCardBackgroundColor(
                 MaterialColors.getColor(binding.statusCard, com.google.android.material.R.attr.colorSurfaceContainerHigh)
             )
+            binding.pauseResumeButton.visibility = View.GONE
             binding.unblockAllButton.visibility = View.GONE
+        } else if (paused) {
+            binding.statusText.setText(R.string.status_paused)
+            binding.statusSubtext.text = resources.getQuantityString(
+                R.plurals.paused_apps_sub,
+                blockedCount,
+                blockedCount
+            )
+            binding.statusIcon.setImageResource(R.drawable.ic_shield_ok)
+            binding.statusIcon.setColorFilter(
+                MaterialColors.getColor(binding.statusIcon, com.google.android.material.R.attr.colorPrimary)
+            )
+            binding.statusCard.setCardBackgroundColor(
+                MaterialColors.getColor(binding.statusCard, com.google.android.material.R.attr.colorSurfaceContainerHigh)
+            )
+            binding.pauseResumeButton.setText(R.string.resume_firewall)
+            binding.pauseResumeButton.visibility = View.VISIBLE
+            binding.unblockAllButton.visibility = View.VISIBLE
         } else {
             binding.statusText.text = resources.getQuantityString(
                 R.plurals.blocking_apps_count,
@@ -208,6 +250,8 @@ class MainActivity : AppCompatActivity() {
             binding.statusCard.setCardBackgroundColor(
                 MaterialColors.getColor(binding.statusCard, com.google.android.material.R.attr.colorErrorContainer)
             )
+            binding.pauseResumeButton.setText(R.string.pause_firewall)
+            binding.pauseResumeButton.visibility = View.VISIBLE
             binding.unblockAllButton.visibility = View.VISIBLE
         }
     }
@@ -272,14 +316,34 @@ class MainActivity : AppCompatActivity() {
             )
             return
         }
-        Toast.makeText(this, R.string.downloading_update, Toast.LENGTH_SHORT).show()
+        val progressBar = LinearProgressIndicator(this).apply {
+            isIndeterminate = true
+            setPadding(48, 32, 48, 16)
+        }
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setTitle(getString(R.string.downloading_update_title, update.version))
+            .setView(progressBar)
+            .setCancelable(false)
+            .show()
+
         executor.execute {
             try {
-                val apkFile = OtaUpdater.downloadApk(this, update.downloadUrl)
+                val apkFile = OtaUpdater.downloadApk(this, update.downloadUrl) { percent ->
+                    runOnUiThread {
+                        if (progressBar.isIndeterminate) {
+                            progressBar.isIndeterminate = false
+                        }
+                        progressBar.setProgressCompat(percent, true)
+                    }
+                }
                 val installIntent = OtaUpdater.buildInstallIntent(this, apkFile)
-                runOnUiThread { startActivity(installIntent) }
+                runOnUiThread {
+                    dialog.dismiss()
+                    startActivity(installIntent)
+                }
             } catch (_: Exception) {
                 runOnUiThread {
+                    dialog.dismiss()
                     Toast.makeText(this, R.string.update_failed, Toast.LENGTH_SHORT).show()
                 }
             }

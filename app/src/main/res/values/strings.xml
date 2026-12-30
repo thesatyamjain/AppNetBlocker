@@ -1,8 +1,18 @@
 <resources>
     <string name="app_name">AppNet Blocker</string>
-    <string name="toolbar_subtitle">Per-app firewall</string>
+    <string name="toolbar_subtitle">Per-app firewall • v%1$s</string>
     <string name="notification_channel_name">Per-App Firewall Status</string>
-    <string name="unblock_all">Unblock All</string>
+    <string name="unblock_all">Clear</string>
+    <string name="pause_firewall">Pause</string>
+    <string name="resume_firewall">Resume</string>
+    <string name="status_paused">Firewall paused</string>
+    <string name="tile_idle">Idle</string>
+    <string name="tile_paused">Paused</string>
+    <string name="downloading_update_title">Downloading %1$s</string>
+    <plurals name="paused_apps_sub">
+        <item quantity="one">%1$d app saved • tap Resume to block</item>
+        <item quantity="other">%1$d apps saved • tap Resume to block</item>
+    </plurals>
     <string name="search_hint">Search apps…</string>
     <string name="show_system_apps">System apps</string>
     <string name="blocked_only">Blocked only</string>

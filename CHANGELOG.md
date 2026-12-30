@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.0] - 2026-12-30
+
+### Added
+- Quick Settings Tile (`FirewallTileService`) to pause/resume all app blocking in one tap from the notification shade.
+- Pause / Resume button in the status card so you can temporarily allow internet without losing your blocked app list.
+- Live download progress bar dialog during in-app OTA updates.
+- Current app version displayed in the toolbar subtitle.
+
 ## [0.2.2] - 2026-12-30
 
 ### Changed
