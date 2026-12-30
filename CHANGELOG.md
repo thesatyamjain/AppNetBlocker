@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.2.2] - 2026-12-30
+
+### Changed
+- Upgraded adaptive launcher logo (`ic_launcher_background`, `ic_launcher_foreground`) with concentric depth rings, inner shield bevel, and crisp cutout-halo block slash inside the 66dp safe zone.
+
 ## [0.2.1] - 2026-12-30
 
 ### Changed
