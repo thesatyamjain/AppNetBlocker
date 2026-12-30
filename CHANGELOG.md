@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.4.0] - 2026-12-30
+
+### Changed
+- Redesigned app UI in Apple HIG style: iOS grouped backgrounds (`#F2F2F7` light / `#000000` OLED dark), grouped rounded list container with 0.5dp inset hairline dividers, `12dp` search bar, iOS System Blue/Red semantic accents, and iOS-styled switches.
+
 ## [0.3.2] - 2026-12-30
 
 ### Changed

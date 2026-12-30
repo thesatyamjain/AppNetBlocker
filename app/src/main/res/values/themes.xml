@@ -1,12 +1,21 @@
 <resources>
     <style name="Theme.AppNetBlocker" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">#0284C7</item>
+        <item name="android:statusBarColor">#F2F2F7</item>
+        <item name="android:navigationBarColor">#F2F2F7</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="colorSurface">#F2F2F7</item>
+        <item name="colorOnSurface">#000000</item>
+        <item name="colorOnSurfaceVariant">#6C6C70</item>
+        <item name="colorSurfaceContainerHigh">#FFFFFF</item>
+        <item name="colorSurfaceContainerHighest">#E5E5EA</item>
+        <item name="colorOutlineVariant">#D1D1D6</item>
+        <item name="colorPrimary">#007AFF</item>
         <item name="colorOnPrimary">#FFFFFF</item>
-        <item name="colorPrimaryContainer">#E0F2FE</item>
-        <item name="colorOnPrimaryContainer">#0C4A6E</item>
-        <item name="colorError">#DC2626</item>
+        <item name="colorPrimaryContainer">#E5F1FF</item>
+        <item name="colorOnPrimaryContainer">#004999</item>
+        <item name="colorError">#FF3B30</item>
         <item name="colorOnError">#FFFFFF</item>
-        <item name="colorErrorContainer">#FEE2E2</item>
-        <item name="colorOnErrorContainer">#7F1D1D</item>
+        <item name="colorErrorContainer">#FFEBEA</item>
+        <item name="colorOnErrorContainer">#991B14</item>
     </style>
 </resources>
