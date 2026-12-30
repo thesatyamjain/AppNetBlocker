@@ -1,0 +1,70 @@
+name: Build & Release APK
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Run unit tests and build release APK
+        run: gradle testDebugUnitTest assembleRelease
+
+      - name: Sign release APK
+        run: |
+          BUILD_TOOLS_DIR=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          keytool -genkeypair -v \
+            -keystore release.jks \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -alias appnetblocker \
+            -storepass android -keypass android \
+            -dname "CN=AppNetBlocker, O=AppNet, C=IN"
+          "$BUILD_TOOLS_DIR/zipalign" -p -f 4 \
+            app/build/outputs/apk/release/app-release-unsigned.apk \
+            app-release-aligned.apk
+          "$BUILD_TOOLS_DIR/apksigner" sign \
+            --ks release.jks \
+            --ks-pass pass:android \
+            --key-pass pass:android \
+            --out AppNetBlocker-v1.0.0-release.apk \
+            app-release-aligned.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AppNetBlocker-release-apk
+          path: AppNetBlocker-v1.0.0-release.apk
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v1.0.0"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" AppNetBlocker-v1.0.0-release.apk --clobber
+          else
+            gh release create "$TAG" AppNetBlocker-v1.0.0-release.apk \
+              --title "AppNet Blocker $TAG" \
+              --notes "Per-app internet blocker APK (no root, VpnService)."
+          fi

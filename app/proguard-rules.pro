@@ -1,0 +1,1 @@
+# AppNet Blocker proguard rules
