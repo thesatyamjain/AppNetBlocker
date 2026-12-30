@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.3.2] - 2026-12-30
+
+### Changed
+- Redesigned app icon (`ic_launcher_background`, `ic_launcher_foreground`) using Apple HIG design language: luminous iOS blue vertical gradient backdrop, pure white sculpted SF-style shield, and crisp `wifi.slash` glyph with iOS System Red accent.
+
 ## [0.3.1] - 2026-12-30
 
 ### Changed
