@@ -20,6 +20,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.appnet.blocker.databinding.ActivityMainBinding
+import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.util.concurrent.Executors
 
@@ -74,7 +75,8 @@ class MainActivity : AppCompatActivity() {
         binding.appsRecyclerView.adapter = adapter
 
         binding.searchInput.doAfterTextChanged { applyFilter() }
-        binding.showSystemCheckbox.setOnCheckedChangeListener { _, _ -> applyFilter() }
+        binding.blockedOnlyChip.setOnCheckedChangeListener { _, _ -> applyFilter() }
+        binding.showSystemChip.setOnCheckedChangeListener { _, _ -> applyFilter() }
         binding.unblockAllButton.setOnClickListener {
             store.clearAll()
             startService(Intent(this, NetBlockerVpnService::class.java).setAction(NetBlockerVpnService.ACTION_STOP))
@@ -183,6 +185,14 @@ class MainActivity : AppCompatActivity() {
     private fun updateStatusHeader(blockedCount: Int) {
         if (blockedCount == 0) {
             binding.statusText.setText(R.string.status_inactive)
+            binding.statusSubtext.setText(R.string.status_inactive_sub)
+            binding.statusIcon.setImageResource(R.drawable.ic_shield_ok)
+            binding.statusIcon.setColorFilter(
+                MaterialColors.getColor(binding.statusIcon, com.google.android.material.R.attr.colorPrimary)
+            )
+            binding.statusCard.setCardBackgroundColor(
+                MaterialColors.getColor(binding.statusCard, com.google.android.material.R.attr.colorSurfaceContainerHigh)
+            )
             binding.unblockAllButton.visibility = View.GONE
         } else {
             binding.statusText.text = resources.getQuantityString(
@@ -190,15 +200,25 @@ class MainActivity : AppCompatActivity() {
                 blockedCount,
                 blockedCount
             )
+            binding.statusSubtext.setText(R.string.status_active_sub)
+            binding.statusIcon.setImageResource(R.drawable.ic_stat_blocker)
+            binding.statusIcon.setColorFilter(
+                MaterialColors.getColor(binding.statusIcon, androidx.appcompat.R.attr.colorError)
+            )
+            binding.statusCard.setCardBackgroundColor(
+                MaterialColors.getColor(binding.statusCard, com.google.android.material.R.attr.colorErrorContainer)
+            )
             binding.unblockAllButton.visibility = View.VISIBLE
         }
     }
 
     private fun applyFilter() {
         val query = binding.searchInput.text?.toString()?.trim().orEmpty().lowercase()
-        val showSystem = binding.showSystemCheckbox.isChecked
+        val blockedOnly = binding.blockedOnlyChip.isChecked
+        val showSystem = binding.showSystemChip.isChecked
         val filtered = allApps.filter { app ->
-            (showSystem || !app.isSystemApp || app.isBlocked) &&
+            (!blockedOnly || app.isBlocked) &&
+                (showSystem || !app.isSystemApp || app.isBlocked) &&
                 (query.isEmpty() ||
                     app.label.lowercase().contains(query) ||
                     app.packageName.lowercase().contains(query))

@@ -2,6 +2,7 @@ package com.appnet.blocker
 
 import android.graphics.drawable.Drawable
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -31,6 +32,7 @@ class AppListAdapter(
             appIcon.setImageDrawable(item.icon)
             appName.text = item.label
             packageName.text = item.packageName
+            blockedStatusText.visibility = if (item.isBlocked) View.VISIBLE else View.GONE
             blockSwitch.contentDescription =
                 root.context.getString(R.string.toggle_block_desc, item.label)
             blockSwitch.setOnCheckedChangeListener(null)

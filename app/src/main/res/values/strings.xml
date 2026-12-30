@@ -1,10 +1,15 @@
 <resources>
     <string name="app_name">AppNet Blocker</string>
+    <string name="toolbar_subtitle">Per-app firewall</string>
     <string name="notification_channel_name">Per-App Firewall Status</string>
     <string name="unblock_all">Unblock All</string>
     <string name="search_hint">Search apps…</string>
-    <string name="show_system_apps">Show system apps</string>
-    <string name="status_inactive">All apps have internet access</string>
+    <string name="show_system_apps">System apps</string>
+    <string name="blocked_only">Blocked only</string>
+    <string name="status_inactive">All apps online</string>
+    <string name="status_inactive_sub">Toggle any app below to block its internet</string>
+    <string name="status_active_sub">Selected apps have zero internet access</string>
+    <string name="app_blocked_label">Internet blocked</string>
     <string name="empty_apps">No matching apps found</string>
     <string name="vpn_permission_denied">VPN permission is required to block app internet</string>
     <string name="toggle_block_desc">Toggle internet block for %1$s</string>
@@ -17,7 +22,7 @@
     <string name="update_failed">Update check/download failed</string>
     <string name="allow_install_unknown">Please allow installing updates for AppNet Blocker</string>
     <plurals name="blocking_apps_count">
-        <item quantity="one">Blocking internet for %1$d app</item>
-        <item quantity="other">Blocking internet for %1$d apps</item>
+        <item quantity="one">Blocking %1$d app</item>
+        <item quantity="other">Blocking %1$d apps</item>
     </plurals>
 </resources>

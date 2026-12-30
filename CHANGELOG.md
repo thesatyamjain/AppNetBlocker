@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.2.1] - 2026-12-30
+
+### Changed
+- Upgraded Material 3 DayNight UI with semantic status card (`colorErrorContainer` when blocking), pill-shaped search bar with clear button, `Blocked only` & `System apps` filter chips, and per-row `Internet blocked` status indicator.
+
 ## [0.2.0] - 2026-12-30
 
 ### Added

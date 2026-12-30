@@ -1,0 +1,12 @@
+<resources>
+    <style name="Theme.AppNetBlocker" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">#38BDF8</item>
+        <item name="colorOnPrimary">#082F49</item>
+        <item name="colorPrimaryContainer">#0C4A6E</item>
+        <item name="colorOnPrimaryContainer">#E0F2FE</item>
+        <item name="colorError">#F87171</item>
+        <item name="colorOnError">#450A0A</item>
+        <item name="colorErrorContainer">#451A1A</item>
+        <item name="colorOnErrorContainer">#FECACA</item>
+    </style>
+</resources>
