@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.3.1] - 2026-12-30
+
+### Changed
+- Redesigned adaptive app logo (`ic_launcher_background`, `ic_launcher_foreground`) with a two-tone sculpted shield, sky-cyan gradient border, radial backdrop glow, and a high-contrast red block badge.
+
 ## [0.3.0] - 2026-12-30
 
 ### Added
